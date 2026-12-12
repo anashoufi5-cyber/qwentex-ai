@@ -1,4 +1,4 @@
-workflows:
+﻿workflows:
   qwentex-ios-25:
     name: Qwentex 2.5 - MAUI iOS
     instance_type: mac_mini_m2
@@ -51,7 +51,8 @@ workflows:
           export PATH="$DOTNET_ROOT:$PATH"
           dotnet publish MAUI-iOS-2.5/QwentexMobile.csproj \
             -f net10.0-ios \
-            -c Release \
+            -c Release `\
+            -p:RuntimeIdentifier=ios-arm64 `\
             -p:PublishTrimmed=false \
             -p:RunAOTCompilation=false \
             -p:EnableCodeSigning=false \
