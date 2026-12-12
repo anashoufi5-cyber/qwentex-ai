@@ -1,0 +1,62 @@
+workflows:
+  qwentex-ios-25:
+    name: Qwentex 2.5 - MAUI iOS
+    instance_type: mac_mini_m2
+
+    environment:
+      xcode: latest
+
+    scripts:
+      - name: Install .NET 10 and MAUI
+        script: |
+          set -e
+          curl -fsSL https://dot.net/v1/dotnet-install.sh -o dotnet-install.sh
+          bash dotnet-install.sh --channel 10.0
+          export DOTNET_ROOT="$HOME/.dotnet"
+          export PATH="$DOTNET_ROOT:$PATH"
+          dotnet workload install maui
+
+      - name: Install native dependencies
+        script: |
+          set -e
+          brew install cmake ninja pkg-config
+
+      - name: Build native llama.cpp framework
+        script: |
+          set -e
+          cd MAUI-iOS-2.5
+          chmod +x Platforms/iOS/build-native.sh
+          bash Platforms/iOS/build-native.sh
+
+      - name: Verify native framework
+        script: |
+          set -e
+          FRAMEWORK="MAUI-iOS-2.5/Platforms/iOS/native/llama.xcframework"
+          test -d "$FRAMEWORK"
+          test -f "$FRAMEWORK/Info.plist"
+          plutil -lint "$FRAMEWORK/Info.plist"
+          find "$FRAMEWORK" -maxdepth 3 -type f | head -100
+
+      - name: Restore MAUI iOS
+        script: |
+          set -e
+          export DOTNET_ROOT="$HOME/.dotnet"
+          export PATH="$DOTNET_ROOT:$PATH"
+          dotnet restore MAUI-iOS-2.5/QwentexMobile.csproj -p:TargetFramework=net10.0-ios
+
+      - name: Publish Qwentex iOS
+        script: |
+          set -e
+          export DOTNET_ROOT="$HOME/.dotnet"
+          export PATH="$DOTNET_ROOT:$PATH"
+          dotnet publish MAUI-iOS-2.5/QwentexMobile.csproj \
+            -f net10.0-ios \
+            -c Release \
+            -p:PublishTrimmed=false \
+            -p:RunAOTCompilation=false \
+            -p:EnableCodeSigning=false \
+            -o build/ios
+
+    artifacts:
+      - build/ios/**/*
+      - MAUI-iOS-2.5/Platforms/iOS/native/llama.xcframework

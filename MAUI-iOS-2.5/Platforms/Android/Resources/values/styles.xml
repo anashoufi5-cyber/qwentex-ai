@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<resources>
+    <style name="Maui.MainTheme" parent="Maui.MainTheme.Base" />
+    <style name="Maui.MainTheme.Base" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:colorAccent">#8063F2</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">#0B1020</item>
+        <item name="android:statusBarColor">#0B1020</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

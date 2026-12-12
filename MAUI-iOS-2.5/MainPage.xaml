@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="QwentexMobile.MainPage"
+             Shell.NavBarIsVisible="False"
+             NavigationPage.HasNavigationBar="False"
+             BackgroundColor="#0B1020">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Padding="14,12,14,12" RowSpacing="10">
+        <!-- Header -->
+        <Border Grid.Row="0" BackgroundColor="#111A30" Stroke="#263252"
+                StrokeThickness="1" Padding="12"
+                StrokeShape="RoundRectangle 20">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                <Border BackgroundColor="#8063F2" StrokeThickness="0" Padding="10"
+                        WidthRequest="46" HeightRequest="46"
+                        StrokeShape="RoundRectangle 15" VerticalOptions="Center">
+                    <Label Text="Q" FontSize="25" FontAttributes="Bold"
+                           TextColor="White" HorizontalTextAlignment="Center"
+                           VerticalTextAlignment="Center" />
+                </Border>
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                    <Label Text="Qwentex" FontSize="21" FontAttributes="Bold" TextColor="White" />
+                    <HorizontalStackLayout Spacing="5">
+                        <Label Text="●" FontSize="10" TextColor="#55D69B" VerticalTextAlignment="Center" />
+                        <Label x:Name="ConnectionStatus" Text="ON-DEVICE AI · NOT INSTALLED" FontSize="9"
+                               CharacterSpacing="0.5" TextColor="#9AA6C4" VerticalTextAlignment="Center" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+                <Button Grid.Column="2" Text="🔊" FontSize="17" Clicked="OnSpeakClicked"
+                        BackgroundColor="#202B49" TextColor="White" CornerRadius="14"
+                        WidthRequest="44" HeightRequest="44" Padding="0"
+                        SemanticProperties.Description="Read the latest Qwentex reply aloud" />
+                <Button Grid.Column="3" Text="⚙" FontSize="19" Clicked="OnSettingsClicked"
+                        BackgroundColor="#202B49" TextColor="White" CornerRadius="14"
+                        WidthRequest="44" HeightRequest="44" Padding="0"
+                        SemanticProperties.Description="Qwentex settings" />
+            </Grid>
+        </Border>
+
+        <!-- First-run model setup -->
+        <Border x:Name="ModelSetupCard" Grid.Row="1" BackgroundColor="#171F38"
+                Stroke="#54458F" StrokeThickness="1" Padding="13"
+                StrokeShape="RoundRectangle 18" IsVisible="True">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="SMOLVLM 500M · IPHONE OFFLINE AI" TextColor="#C6B8FF"
+                       FontSize="11" FontAttributes="Bold" CharacterSpacing="0.8" />
+                <Label x:Name="ModelSetupStatus" Text="Download the SmolVLM 500M offline AI model for this iPhone. After the one-time download, Qwentex can work offline."
+                       TextColor="#E9E8F7" FontSize="12" LineBreakMode="WordWrap" />
+                <ProgressBar x:Name="ModelInstallProgress" Progress="0"
+                             ProgressColor="#9C82FF" BackgroundColor="#303857" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Label x:Name="ModelProgressText" Text="About 546 MB download · Wi-Fi recommended"
+                           TextColor="#8F9AB8" FontSize="10" VerticalTextAlignment="Center" />
+                    <Button x:Name="InstallModelButton" Grid.Column="1" Text="Download SmolVLM 500M"
+                            Clicked="OnInstallModelClicked" BackgroundColor="#8063F2"
+                            TextColor="White" CornerRadius="12" FontSize="12"
+                            Padding="14,7" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Conversation -->
+        <ScrollView x:Name="ChatScroll" Grid.Row="2">
+            <VerticalStackLayout x:Name="MessagesStack" Spacing="14" Padding="2,8,2,18">
+                <VerticalStackLayout Spacing="8" HorizontalOptions="Start">
+                    <Label Text="QWENTEX" FontSize="10" FontAttributes="Bold"
+                           CharacterSpacing="1.4" TextColor="#A995FF" />
+                    <Border BackgroundColor="#192440" Stroke="#29375A" StrokeThickness="1"
+                            Padding="15" StrokeShape="RoundRectangle 18"
+                            HorizontalOptions="Start" MaximumWidthRequest="340">
+                        <Label Text="Hey! I'm Qwentex. 👋&#10;&#10;I'm your AI assistant, created by Anas. Download SmolVLM 500M to enable private, on-device chat and image understanding."
+                               TextColor="#F4F5FF" FontSize="15" LineBreakMode="WordWrap" />
+                    </Border>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Composer -->
+        <VerticalStackLayout Grid.Row="3" Spacing="7">
+            <Border x:Name="AttachmentNotice" IsVisible="False" BackgroundColor="#202B49"
+                    Stroke="#3D4D76" StrokeThickness="1" Padding="8,5"
+                    StrokeShape="RoundRectangle 12">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label x:Name="AttachmentText" Text="Image attached" FontSize="12"
+                           TextColor="#D8D0FF" VerticalTextAlignment="Center" />
+                    <Button Grid.Column="1" Text="✕" Clicked="OnRemoveImageClicked"
+                            BackgroundColor="Transparent" TextColor="White" FontSize="13"
+                            Padding="8,0" HeightRequest="28" />
+                </Grid>
+            </Border>
+            <Border BackgroundColor="#171F36" Stroke="#344365" StrokeThickness="1"
+                    Padding="6" StrokeShape="RoundRectangle 20">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="3">
+                    <Button Text="＋" Clicked="OnPickImageClicked" FontSize="24"
+                            BackgroundColor="Transparent" TextColor="#B6A5FF"
+                            WidthRequest="42" HeightRequest="46" Padding="0"
+                            SemanticProperties.Description="Attach an image" />
+                    <Button Grid.Column="1" Text="🎙" Clicked="OnVoiceClicked" FontSize="17"
+                            BackgroundColor="Transparent" TextColor="#B6A5FF"
+                            WidthRequest="42" HeightRequest="46" Padding="0"
+                            SemanticProperties.Description="Speak a message" />
+                    <Entry Grid.Column="2" x:Name="MessageEntry"
+                           Placeholder="Message Qwentex..." PlaceholderColor="#7F8AA8"
+                           TextColor="White" BackgroundColor="Transparent"
+                           FontSize="14" VerticalOptions="Center"
+                           ReturnType="Send" Completed="OnEntryCompleted" />
+                    <Button Grid.Column="3" Text="↑" Clicked="OnSendClicked" FontSize="22"
+                            FontAttributes="Bold" BackgroundColor="#8063F2"
+                            TextColor="White" CornerRadius="15" WidthRequest="46"
+                            HeightRequest="46" Padding="0"
+                            SemanticProperties.Description="Send message" />
+                </Grid>
+            </Border>
+            <Label Text="ON-DEVICE AI · NO PC · NO OLLAMA · OFFLINE AFTER SETUP"
+                   FontSize="9" TextColor="#687594" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

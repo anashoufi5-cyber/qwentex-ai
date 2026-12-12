@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>LSRequiresIPhoneOS</key><true/>
+  <key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
+  <key>UIRequiredDeviceCapabilities</key><array><string>arm64</string></array>
+  <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
+  <key>NSPhotoLibraryUsageDescription</key><string>Qwentex needs access to a photo you choose so Qwen2.5-VL can understand it on this device.</string>
+  <key>NSMicrophoneUsageDescription</key><string>Qwentex may use the microphone for voice features.</string>
+  <key>UIFileSharingEnabled</key><false/>
+  <key>LSSupportsOpeningDocumentsInPlace</key><false/>
+</dict>
+</plist>

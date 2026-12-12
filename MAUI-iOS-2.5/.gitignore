@@ -1,0 +1,8 @@
+bin/
+obj/
+third_party/
+Platforms/iOS/native/
+*.ipa
+*.xcarchive/
+android-build-log.txt
+ios-build-log.txt

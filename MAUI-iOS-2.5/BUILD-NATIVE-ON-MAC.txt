@@ -1,0 +1,13 @@
+QWENTEX iOS NATIVE FRAMEWORK
+
+This step requires a Mac with Xcode, CMake and Git. It builds llama.cpp with Metal + MTMD (vision) and creates the iOS device XCFramework.
+
+From the extracted Qwentex project folder on the Mac, run:
+
+  bash Platforms/iOS/build-native.sh
+
+Then make sure this path exists in the project before IPA publishing:
+
+  Platforms/iOS/native/llama.xcframework
+
+The script pins llama.cpp to the revision paired with LLamaSharp 0.30.0. Do not substitute a random llama.cpp build; ABI compatibility matters.

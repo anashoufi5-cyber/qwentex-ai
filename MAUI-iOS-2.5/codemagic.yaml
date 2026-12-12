@@ -1,0 +1,86 @@
+workflows:
+  qwentex-ios-25:
+    name: Qwentex 2.5 - iOS MAUI
+    instance_type: mac_mini_m2
+
+    environment:
+      xcode: latest
+      vars:
+        PROJECT_FILE: "QwentexMobile.csproj"
+        IOS_FRAMEWORK: "Platforms/iOS/native/llama.xcframework"
+
+    scripts:
+      - name: Install .NET 10
+        script: |
+          set -e
+          curl -fsSL https://dot.net/v1/dotnet-install.sh -o dotnet-install.sh
+          bash dotnet-install.sh --channel 10.0
+          export DOTNET_ROOT="$HOME/.dotnet"
+          export PATH="$DOTNET_ROOT:$PATH"
+          dotnet --info
+
+      - name: Install MAUI workloads
+        script: |
+          set -e
+          export DOTNET_ROOT="$HOME/.dotnet"
+          export PATH="$DOTNET_ROOT:$PATH"
+          dotnet workload install maui
+          dotnet workload list
+
+      - name: Install native build dependencies
+        script: |
+          set -e
+          brew update
+          brew install cmake ninja pkg-config
+
+      - name: Build native llama framework
+        script: |
+          set -e
+          chmod +x Platforms/iOS/build-native.sh
+          bash Platforms/iOS/build-native.sh
+
+      - name: Verify native framework
+        script: |
+          set -e
+          FRAMEWORK="Platforms/iOS/native/llama.xcframework"
+
+          if [ ! -d "$FRAMEWORK" ]; then
+            echo "ERROR: Native llama.xcframework was not generated."
+            echo "Frameworks found in project:"
+            find . -name "*.xcframework" -print
+            exit 1
+          fi
+
+          echo "Native framework found:"
+          find "$FRAMEWORK" -maxdepth 3 -type f | head -100
+
+      - name: Restore MAUI iOS project
+        script: |
+          set -e
+          export DOTNET_ROOT="$HOME/.dotnet"
+          export PATH="$DOTNET_ROOT:$PATH"
+          dotnet restore "$PROJECT_FILE" -p:TargetFramework=net10.0-ios
+
+      - name: Publish Qwentex iOS
+        script: |
+          set -e
+          export DOTNET_ROOT="$HOME/.dotnet"
+          export PATH="$DOTNET_ROOT:$PATH"
+
+          dotnet publish "$PROJECT_FILE" \
+            -f net10.0-ios \
+            -c Release \
+            -p:BuildIpa=true \
+            -p:ApplicationDisplayVersion=2.5 \
+            -p:ApplicationVersion=25 \
+            -p:PublishTrimmed=false \
+            -p:RunAOTCompilation=false \
+            -p:EnableCodeSigning=false \
+            -o build/ios
+
+    artifacts:
+      - build/ios/**/*.ipa
+      - build/ios/**/*.app
+      - build/ios/**/*.dSYM
+      - build/ios/**/*.xcarchive
+      - Platforms/iOS/native/llama.xcframework
