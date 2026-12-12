@@ -1,6 +1,5 @@
 bin/
 obj/
-third_party/
 Platforms/iOS/native/
 *.ipa
 *.xcarchive/
