@@ -1,0 +1,135 @@
+
+workflows:
+  qwentex-ios-25:
+    name: Qwentex 2.5 - iOS IPA Build
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+
+    environment:
+      xcode: latest
+
+      vars:
+        DOTNET_PATH: $CM_BUILD_DIR/dotnet
+        DOTNET: $CM_BUILD_DIR/dotnet/dotnet
+        DOTNET_CHANNEL: "10.0"
+
+    scripts:
+      - name: Check Mac and Xcode
+        script: |
+          echo "===== MAC INFORMATION ====="
+          sw_vers
+          echo "===== XCODE ====="
+          xcodebuild -version
+          xcode-select -p
+
+      - name: Install .NET 10
+        script: |
+          set -e
+          mkdir -p "$DOTNET_PATH"
+          curl -fsSL https://dot.net/v1/dotnet-install.sh -o dotnet-install.sh
+          chmod +x dotnet-install.sh
+          ./dotnet-install.sh \
+            --channel "$DOTNET_CHANNEL" \
+            --install-dir "$DOTNET_PATH"
+
+          export DOTNET_ROOT="$DOTNET_PATH"
+          export PATH="$DOTNET_PATH:$PATH"
+
+          "$DOTNET" --info
+
+      - name: Install MAUI workloads
+        script: |
+          set -e
+          export DOTNET_ROOT="$DOTNET_PATH"
+          export PATH="$DOTNET_PATH:$PATH"
+
+          "$DOTNET" workload install maui
+          "$DOTNET" workload list
+
+      - name: Find Qwentex iOS project
+        script: |
+          set -e
+
+          PROJECT="$(find "$CM_BUILD_DIR" \
+            -type f \
+            -name '*.csproj' \
+            -not -path '*/bin/*' \
+            -not -path '*/obj/*' \
+            -exec grep -l 'net10.0-ios' {} \; \
+            | head -n 1)"
+
+          if [ -z "$PROJECT" ]; then
+            echo "ERROR: No .NET 10 iOS project found."
+            echo "Check that the iOS source folder is committed to GitHub."
+            exit 1
+          fi
+
+          echo "Found project:"
+          echo "$PROJECT"
+
+          echo "PROJECT=$PROJECT" >> "$CM_ENV"
+
+      - name: Restore Qwentex
+        script: |
+          set -e
+          export DOTNET_ROOT="$DOTNET_PATH"
+          export PATH="$DOTNET_PATH:$PATH"
+
+          "$DOTNET" workload restore "$PROJECT"
+          "$DOTNET" restore "$PROJECT"
+
+      - name: Check native iOS dependencies
+        script: |
+          echo "===== CHECKING XCFRAMEWORKS ====="
+
+          find "$(dirname "$PROJECT")" \
+            -name '*.xcframework' \
+            -print || true
+
+          echo "Native dependencies must be available through the project or NuGet packages."
+
+      - name: Build Qwentex 2.5 IPA
+        script: |
+          set -e
+          export DOTNET_ROOT="$DOTNET_PATH"
+          export PATH="$DOTNET_PATH:$PATH"
+
+          mkdir -p "$CM_BUILD_DIR/artifacts"
+
+          "$DOTNET" publish "$PROJECT" \
+            -f net10.0-ios \
+            -c Release \
+            -r ios-arm64 \
+            -p:ArchiveOnBuild=true \
+            -p:BuildIpa=true \
+            -p:EnableCodeSigning=false \
+            -p:ApplicationDisplayVersion=2.5 \
+            -p:ApplicationVersion=25 \
+            -o "$CM_BUILD_DIR/artifacts"
+
+      - name: Verify IPA
+        script: |
+          set -e
+
+          echo "===== SEARCHING FOR IPA ====="
+
+          find "$CM_BUILD_DIR" \
+            -type f \
+            -name '*.ipa' \
+            -not -path '*/artifacts/*' \
+            -exec cp -f {} "$CM_BUILD_DIR/artifacts/" \;
+
+          ls -lah "$CM_BUILD_DIR/artifacts"
+
+          if ! find "$CM_BUILD_DIR/artifacts" \
+            -maxdepth 1 -name '*.ipa' | grep -q .; then
+            echo "ERROR: IPA was not generated."
+            exit 1
+          fi
+
+          echo "IPA artifact successfully generated."
+
+    artifacts:
+      - artifacts/*.ipa
+      - artifacts/*.app
+      - /tmp/xcodebuild_logs/*.log
