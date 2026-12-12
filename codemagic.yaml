@@ -1,4 +1,4 @@
-﻿
+
 workflows:
   qwentex-ios-25:
     name: Qwentex 2.5 - MAUI iOS
@@ -50,15 +50,19 @@ workflows:
           set -e
           export DOTNET_ROOT="$HOME/.dotnet"
           export PATH="$DOTNET_ROOT:$PATH"
+
           dotnet publish MAUI-iOS-2.5/QwentexMobile.csproj \
             -f net10.0-ios \
             -c Release \
-            -p:RuntimeIdentifier=ios-arm64 \
-            -p:PublishTrimmed=false \
-            -p:RunAOTCompilation=false \
+            -r ios-arm64 \
+            -p:PublishTrimmed=true \
+            -p:MtouchLink=None \
+            -p:ArchiveOnBuild=true \
+            -p:BuildIpa=true \
             -p:EnableCodeSigning=false \
             -o build/ios
 
     artifacts:
-      - build/ios/**/*
-      - MAUI-iOS-2.5/Platforms/iOS/native/llama.xcframework
+      - build/ios/**/*.ipa
+      - build/ios/**/*.app
+      - build/ios/**/*.dSYM
