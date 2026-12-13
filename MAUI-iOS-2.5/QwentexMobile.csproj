@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>net10.0-android;net10.0-ios</TargetFrameworks>
@@ -21,34 +22,31 @@
     <MtouchLink>None</MtouchLink>
     <MtouchUseLlvm>true</MtouchUseLlvm>
   </PropertyGroup>
-
   <ItemGroup>
     <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appicon-foreground.svg" Color="#0B1020" />
     <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0B1020" BaseSize="256,256" />
   </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
   </ItemGroup>
-
   <!-- Android: LLamaSharp's packaged Android CPU backend. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android'">
     <PackageReference Include="LLamaSharp" Version="0.30.0" />
     <PackageReference Include="LLamaSharp.Backend.Cpu.Android" Version="0.30.0" />
   </ItemGroup>
-
   <!-- iOS: build a patched LLamaSharp source project so P/Invoke can resolve
        llama/mtmd/ggml to the embedded llama.framework in the app bundle. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-ios' and Exists('third_party\LLamaSharp\LLama\LLamaSharp.csproj')">
-    <ProjectReference Include="third_party\LLamaSharp\LLama\LLamaSharp.csproj"
-                      AdditionalProperties="SkipDownloadReleaseBinaries=true;TargetFramework=net10.0" />
+    <ProjectReference Include="third_party\LLamaSharp\LLama\LLamaSharp.csproj" AdditionalProperties="SkipDownloadReleaseBinaries=true;TargetFramework=net10.0" />
     <NativeReference Include="Platforms\iOS\native\llama.xcframework" Condition="Exists('Platforms\iOS\native\llama.xcframework')">
       <Kind>Framework</Kind>
       <SmartLink>False</SmartLink>
     </NativeReference>
   </ItemGroup>
-
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-ios'">
     <None Update="Platforms\iOS\Info.plist" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="third_party\LLamaSharp\**\*.cs" />
   </ItemGroup>
 </Project>
