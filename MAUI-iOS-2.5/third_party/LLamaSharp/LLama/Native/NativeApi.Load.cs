@@ -1,4 +1,4 @@
-﻿using LLama.Exceptions;
+using LLama.Exceptions;
 using System;
 using LLama.Abstractions;
 
@@ -75,7 +75,6 @@ namespace LLama.Native
                     _loadedMtmdHandle = _loadedLlamaHandle;
                     return _loadedLlamaHandle;
                 }
-            {
                 if (name == "llama")
                 {
                     // If we've already loaded llama return the handle that was loaded last time.
